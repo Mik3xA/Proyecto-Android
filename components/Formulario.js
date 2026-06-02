@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Modal, SafeAreaView, ScrollView, TextInput, View, Text, Pressable, StyleSheet } from 'react-native';
+import { Modal, SafeAreaView, ScrollView, TextInput, View, Text, Pressable, StyleSheet, Alert } from 'react-native';
 
-const Formulario = ({ modalVisible, setModalVisible }) => {
-  const [id, setId] = useState('');
+const Formulario = ({ modalVisible, setModalVisible, pacientes, setPacientes }) => {
   const [paciente, setPaciente] = useState('');
   const [propietario, setPropietario] = useState('');
   const [email, setEmail] = useState('');
@@ -10,14 +9,39 @@ const Formulario = ({ modalVisible, setModalVisible }) => {
   const [fecha, setFecha] = useState('');
   const [sintomas, setSintomas] = useState('');
 
+  const handleCita = () => {
+    if ([paciente, propietario, email, telefono, fecha, sintomas].includes('')) {
+      Alert.alert('Error', 'Todos los campos son obligatorios');
+      return;
+    }
+    const nuevoPaciente = {
+      id: Date.now().toString(),
+      paciente,
+      propietario,
+      email,
+      telefono,
+      fecha,
+      sintomas
+    };
+
+    setPacientes([...pacientes, nuevoPaciente]);
+    setModalVisible(false);
+    setPaciente('');
+    setPropietario('');
+    setEmail('');
+    setTelefono('');
+    setFecha('');
+    setSintomas('');
+  };
+
   return (
     <Modal visible={modalVisible} animationType="slide">
       <SafeAreaView style={styles.formulario}>
         <ScrollView>
           <Text style={styles.titulo}>Nueva Cita</Text>
 
-          <Pressable style={styles.btnCerrar} onLongPress={() => setModalVisible(false)}>
-            <Text style={styles.btnTextoNuevaCita}>X Cancelar</Text>
+          <Pressable style={styles.btnCancelar} onPress={() => setModalVisible(false)}>
+            <Text style={styles.btnCancelarTexto}>X CANCELAR</Text>
           </Pressable>
 
           <View style={styles.campo}>
@@ -32,10 +56,10 @@ const Formulario = ({ modalVisible, setModalVisible }) => {
           </View>
 
           <View style={styles.campo}>
-            <Text style={styles.label}>Nombre del Propietario</Text>
+            <Text style={styles.label}>Propietario</Text>
             <TextInput
               style={styles.input}
-              placeholder="Nombre Propietario"
+              placeholder="Nombre Dueño"
               placeholderTextColor={'#666'}
               value={propietario}
               onChangeText={setPropietario}
@@ -43,10 +67,10 @@ const Formulario = ({ modalVisible, setModalVisible }) => {
           </View>
 
           <View style={styles.campo}>
-            <Text style={styles.label}>Email del Propietario</Text>
+            <Text style={styles.label}>Email</Text>
             <TextInput
               style={styles.input}
-              placeholder="Email Propietario"
+              placeholder="Correo@correo.com"
               placeholderTextColor={'#666'}
               keyboardType="email-address"
               value={email}
@@ -55,10 +79,10 @@ const Formulario = ({ modalVisible, setModalVisible }) => {
           </View>
 
           <View style={styles.campo}>
-            <Text style={styles.label}>Teléfono del Propietario</Text>
+            <Text style={styles.label}>Teléfono</Text>
             <TextInput
               style={styles.input}
-              placeholder="Teléfono Propietario"
+              placeholder="Teléfono"
               placeholderTextColor={'#666'}
               keyboardType="phone-pad"
               value={telefono}
@@ -67,10 +91,10 @@ const Formulario = ({ modalVisible, setModalVisible }) => {
           </View>
 
           <View style={styles.campo}>
-            <Text style={styles.label}>Fecha Alta</Text>
+            <Text style={styles.label}>Fecha</Text>
             <TextInput
               style={styles.input}
-              placeholder="Ej. 2026-05-29"
+              placeholder="Fecha"
               placeholderTextColor={'#666'}
               value={fecha}
               onChangeText={setFecha}
@@ -78,10 +102,10 @@ const Formulario = ({ modalVisible, setModalVisible }) => {
           </View>
 
           <View style={styles.campo}>
-            <Text style={styles.label}>Síntomas</Text>
+            <Text style={styles.label}>Comentarios</Text>
             <TextInput
               style={[styles.input, styles.sintomasInput]}
-              placeholder="Síntomas que presenta la mascota"
+              placeholder="Comentarios para el doctor"
               placeholderTextColor={'#666'}
               multiline={true}
               numberOfLines={4}
@@ -90,8 +114,8 @@ const Formulario = ({ modalVisible, setModalVisible }) => {
             />
           </View>
 
-          <Pressable style={styles.btnNuevaCita} onPress={() => setModalVisible(false)}>
-            <Text style={styles.btnTextoNuevaCita}>Guardar</Text>
+          <Pressable style={styles.btnNuevaCita} onPress={handleCita}>
+            <Text style={styles.btnNuevaCitaTexto}>Guardar Cita</Text>
           </Pressable>
         </ScrollView>
       </SafeAreaView>
@@ -100,61 +124,63 @@ const Formulario = ({ modalVisible, setModalVisible }) => {
 };
 
 const styles = StyleSheet.create({
+  titulo: {
+    fontSize: 30,
+    fontWeight: "600",
+    textAlign: "center",
+    marginTop: 30,
+    color: "#FFF",
+  },
   campo: {
     marginTop: 10,
-    marginHorizontal: 30
+    marginHorizontal: 30,
   },
   label: {
-    color: '#FFF',
+    color: "#FFF",
     marginBottom: 10,
     marginTop: 15,
     fontSize: 20,
-    fontWeight: '600'
-  },
-  titulo: {
-    textAlign: 'center',
-    fontSize: 24,
-    color: '#FFF',
-    marginTop: 20,
-    fontWeight: '900'
+    fontWeight: "600",
   },
   input: {
-    backgroundColor: 'rgb(255,255,255)',
+    backgroundColor: "#FFF",
     padding: 15,
     borderRadius: 10,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    fontSize: 16,
+    color: '#000'
   },
   sintomasInput: {
     height: 100,
     textAlignVertical: 'top'
   },
   formulario: {
-    backgroundColor: '#6D28D9',
-    flex: 1
+    backgroundColor: "#6D28D9",
+    flex: 1,
+  },
+  btnCancelar: {
+    marginVertical: 20,
+    marginHorizontal: 30,
+    padding: 10,
+  },
+  btnCancelarTexto: {
+    color: "#FFF",
+    textAlign: "center",
+    fontWeight: "900",
+    fontSize: 16,
   },
   btnNuevaCita: {
-    backgroundColor: '#4F46E5',
-    padding: 15,
-    marginTop: 30,
-    borderRadius: 10,
+    marginVertical: 40,
+    backgroundColor: "#F59E0B",
+    paddingVertical: 15,
     marginHorizontal: 30,
-    marginBottom: 40
-  },
-  btnTextoNuevaCita: {
-    textAlign: 'center',
-    color: '#FFF',
-    fontSize: 18,
-    fontWeight: '900',
-    textTransform: 'uppercase',
-  },
-  btnCerrar: {
-    backgroundColor: '#EF4444',
-    padding: 10,
     borderRadius: 10,
-    marginTop: 20,
-    marginHorizontal: 30
+  },
+  btnNuevaCitaTexto: {
+    color: "#5827A4",
+    textAlign: "center",
+    fontWeight: "900",
+    fontSize: 16,
+    textTransform: "uppercase",
   }
 });
 
