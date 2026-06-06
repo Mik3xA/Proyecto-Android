@@ -1,37 +1,52 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Modal, SafeAreaView, ScrollView, TextInput, View, Text, Pressable, StyleSheet, Alert } from 'react-native';
+import { DatePicker } from '@s77rt/react-native-date-picker';
 
-const Formulario = ({ modalVisible, setModalVisible, pacientes, setPacientes }) => {
+const Formulario = ({ modalVisible, cerrarModal, pacientes, setPacientes }) => {
+  const [id, setId] = useState('');
   const [paciente, setPaciente] = useState('');
   const [propietario, setPropietario] = useState('');
   const [email, setEmail] = useState('');
   const [telefono, setTelefono] = useState('');
-  const [fecha, setFecha] = useState('');
+  const [fecha, setFecha] = useState(null); 
   const [sintomas, setSintomas] = useState('');
+  
+  const datePickerRef = useRef(null);
 
-  const handleCita = () => {
-    if ([paciente, propietario, email, telefono, fecha, sintomas].includes('')) {
-      Alert.alert('Error', 'Todos los campos son obligatorios');
-      return;
-    }
-    const nuevoPaciente = {
-      id: Date.now().toString(),
-      paciente,
-      propietario,
-      email,
-      telefono,
-      fecha,
-      sintomas
-    };
-
-    setPacientes([...pacientes, nuevoPaciente]);
-    setModalVisible(false);
+  const limpiarYcerrar = () => {
+    setId('');
     setPaciente('');
     setPropietario('');
     setEmail('');
     setTelefono('');
-    setFecha('');
+    setFecha(null); 
     setSintomas('');
+    cerrarModal();
+  };
+
+  const handlerCita = () => {
+    if ([paciente, propietario, email, telefono, sintomas].includes('') || !fecha) {
+      Alert.alert(
+        'Error', 
+        'Todos los campos son obligatorios'
+      );
+      return;
+    }
+
+    const nuevoPaciente = {
+      paciente,
+      propietario,
+      email,
+      telefono,
+      fecha: fecha.toLocaleDateString(),
+      sintomas
+    };
+
+    nuevoPaciente.id = Date.now().toString();
+
+    setPacientes([...pacientes, nuevoPaciente]);
+    
+    limpiarYcerrar();
   };
 
   return (
@@ -40,7 +55,7 @@ const Formulario = ({ modalVisible, setModalVisible, pacientes, setPacientes }) 
         <ScrollView>
           <Text style={styles.titulo}>Nueva Cita</Text>
 
-          <Pressable style={styles.btnCancelar} onPress={() => setModalVisible(false)}>
+          <Pressable style={styles.btnCancelar} onPress={limpiarYcerrar}>
             <Text style={styles.btnCancelarTexto}>X CANCELAR</Text>
           </Pressable>
 
@@ -92,12 +107,33 @@ const Formulario = ({ modalVisible, setModalVisible, pacientes, setPacientes }) 
 
           <View style={styles.campo}>
             <Text style={styles.label}>Fecha</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Fecha"
-              placeholderTextColor={'#666'}
-              value={fecha}
-              onChangeText={setFecha}
+            <Pressable
+              style={styles.inputPicker}
+              onPress={() => datePickerRef.current?.showPicker()}
+            >
+              <Text
+                style={[
+                  styles.inputText,
+                  !fecha && styles.placeholderText,
+                ]}
+              >
+                {fecha
+                  ? fecha.toLocaleString([], {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : "Selecciona Fecha y Hora..."}
+              </Text>
+              <Text style={styles.iconoCalendario}>📅</Text>
+            </Pressable>
+            <DatePicker
+              ref={datePickerRef}
+              type="date"
+              value={fecha || new Date()} 
+              onChange={setFecha}
             />
           </View>
 
@@ -114,7 +150,7 @@ const Formulario = ({ modalVisible, setModalVisible, pacientes, setPacientes }) 
             />
           </View>
 
-          <Pressable style={styles.btnNuevaCita} onPress={handleCita}>
+          <Pressable style={styles.btnNuevaCita} onPress={handlerCita}>
             <Text style={styles.btnNuevaCitaTexto}>Guardar Cita</Text>
           </Pressable>
         </ScrollView>
@@ -148,6 +184,24 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     fontSize: 16,
     color: '#000'
+  },
+  inputPicker: {
+    backgroundColor: "#FFF",
+    padding: 15,
+    borderRadius: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  inputText: {
+    fontSize: 16,
+    color: '#000'
+  },
+  placeholderText: {
+    color: '#666'
+  },
+  iconoCalendario: {
+    fontSize: 16
   },
   sintomasInput: {
     height: 100,
