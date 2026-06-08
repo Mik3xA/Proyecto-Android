@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, SafeAreaView, View, FlatList } from "react-native";
 import Formulario from "./components/Formulario";
 import Paciente from "./components/Paciente";
+import InformacionPaciente from "./components/InformacionPaciente";
 
 export default function App() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -12,49 +13,58 @@ export default function App() {
 
   const cerrarModal = () => {
     setModalVisible(false);
+    setPaciente({});
   };
 
   return (
     <SafeAreaView style={styles.container}>
-        <View style={styles.contenido}>
-          <Text style={styles.titulo}>
-            Administrador de citas
-            <Text style={styles.tituloBold}> Veterinaria</Text>
-          </Text>
+      <View style={styles.contenido}>
+        <Text style={styles.titulo}>
+          Administrador de citas
+          <Text style={styles.tituloBold}> Veterinaria</Text>
+        </Text>
 
-          <Pressable 
-            style={styles.btnNuevaCita} 
-            onPress={() => setModalVisible(true)} 
-          >
-            <Text style={styles.btnTextoNuevaCita}>Nueva cita</Text>
-          </Pressable>
-          
-          {pacientes.length === 0 ? (
-            <Text style={styles.noPacientes}>No hay pacientes aún</Text>
-          ) : (
-            <FlatList 
-              data={pacientes}
-              style={styles.listado}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
-                <Paciente 
-                  item={item}
-                  setModalVisible={setModalVisible}
-                  setPaciente={setPaciente}
-                  setModalPaciente={setModalPaciente}
-                />
-              )}
-            />
-          )}
-        </View>
+        <Pressable 
+          style={styles.btnNuevaCita} 
+          onPress={() => setModalVisible(true)} 
+        >
+          <Text style={styles.btnTextoNuevaCita}>Nueva cita</Text>
+        </Pressable>
+        
+        {pacientes.length === 0 ? (
+          <Text style={styles.noPacientes}>No hay pacientes aún</Text>
+        ) : (
+          <FlatList 
+            data={pacientes}
+            style={styles.listado}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <Paciente 
+                item={item}
+                setModalVisible={setModalVisible}
+                setPaciente={setPaciente}
+                setModalPaciente={setModalPaciente}
+              />
+            )}
+          />
+        )}
+      </View>
 
-        <Formulario 
-          modalVisible={modalVisible}
-          cerrarModal={cerrarModal}
-          pacientes={pacientes}
-          setPacientes={setPacientes}
-        />
-      
+      <Formulario 
+        modalVisible={modalVisible}
+        cerrarModal={cerrarModal}
+        pacientes={pacientes}
+        setPacientes={setPacientes}
+        paciente={paciente}
+      />
+
+      <InformacionPaciente 
+        paciente={paciente}
+        setPaciente={setPaciente}
+        modalPaciente={modalPaciente}
+        setModalPaciente={setModalPaciente}
+      />
+    
       <StatusBar style="auto" />
     </SafeAreaView>
   );
@@ -103,13 +113,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '600',
     color: '#374151'
-  },
-  siPacientes: {
-    marginTop: 10,
-    textAlign: 'center',
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#4F46E5'
   },
   listado: {
     width: '100%',
