@@ -1,30 +1,21 @@
-import React, { useState } from 'react';
-import { Pressable, Text, TextInput, View, StyleSheet, Alert } from 'react-native';
+import React from 'react';
+import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 
-export default function NuevoPresupuesto() {
-  const [presupuesto, setPresupuesto] = useState('');
-
-  const handleNuevoPresupuesto = () => {
-    if (Number(presupuesto) > 0) {
-      console.log("es un presupuesto valido");
-    } else {
-      Alert.alert("Error", "Presupuesto invalido");
-    }
-  };
-
+export default function NuevoPresupuesto({ presupuesto, setPresupuesto, handlePresupuesto }) {
+  
   return (
     <View style={styles.contenedor}>
       <Text style={styles.label}>Agregar Presupuesto</Text>
       <TextInput
         keyboardType='numeric'
-        placeholder='Agregar presupuesto: Ej. 5000'
+        placeholder='Agrega tu presupuesto: Ej. 5000'
         placeholderTextColor='#bababa'
         value={presupuesto}
         onChangeText={setPresupuesto}
         style={styles.input}
       />
-      <Pressable style={styles.boton} onPress={handleNuevoPresupuesto}>
-        <Text style={styles.btnTexto}>Agregar Presupuesto</Text>
+      <Pressable style={styles.boton} onPress={handlePresupuesto}>
+        <Text style={styles.btnTexto}>PRESUPUESTO</Text>
       </Pressable>
     </View>
   );
@@ -37,13 +28,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 30,
     shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 6,
-    },
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.37,
     shadowRadius: 7.49,
     elevation: 12,
+  },
+  label: {
+    textAlign: 'center',
+    fontSize: 24,
+    color: '#3b82f6',
+    marginBottom: 10,
   },
   input: {
     backgroundColor: "#F5F5F5",
@@ -55,19 +49,13 @@ const styles = StyleSheet.create({
   boton: {
     marginTop: 30,
     backgroundColor: "#1048A4",
-    padding: 10,
+    padding: 15,
     borderRadius: 10,
   },
   btnTexto: {
     color: '#FFF',
     textAlign: "center",
-    textTransform: 'uppercase',
-    fontWeight: 'bold'
-  },
-  label: {
-    textAlign: 'center',
-    fontSize: 20,
-    color: '#3b82f6',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
+    textTransform: 'uppercase'
   }
 });
