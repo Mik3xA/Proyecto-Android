@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 export default function Header() {
   return (
     <View style={styles.headerContainer}>
-      <Text style={styles.texto}>Planificador</Text>
+      <Text style={styles.texto}>Planificador de Gastos</Text>
     </View>
   );
 }
@@ -12,7 +12,8 @@ export default function Header() {
 const styles = StyleSheet.create({
   headerContainer: {
     width: '100%',
-    paddingVertical: 20,
+    paddingVertical: 40,
+    paddingTop: 60,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -22,6 +23,5 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#fff',
     textTransform: 'uppercase',
-    paddingTop: 20
   }
 });

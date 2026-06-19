@@ -1,21 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 
-export default function NuevoPresupuesto({ presupuesto, setPresupuesto, handlePresupuesto }) {
-  
+export default function NuevoPresupuesto({ handlePresupuesto }) {
+  const [cantidad, setCantidad] = useState('');
+
   return (
     <View style={styles.contenedor}>
-      <Text style={styles.label}>Agregar Presupuesto</Text>
+      <Text style={styles.label}>Definir Presupuesto</Text>
       <TextInput
         keyboardType='numeric'
-        placeholder='Agrega tu presupuesto: Ej. 5000'
+        placeholder='Ej. 5000'
         placeholderTextColor='#bababa'
-        value={presupuesto}
-        onChangeText={setPresupuesto}
+        value={cantidad}
+        onChangeText={setCantidad}
         style={styles.input}
       />
-      <Pressable style={styles.boton} onPress={handlePresupuesto}>
-        <Text style={styles.btnTexto}>PRESUPUESTO</Text>
+      <Pressable style={styles.boton} onPress={() => handlePresupuesto(cantidad)}>
+        <Text style={styles.btnTexto}>AGREGAR PRESUPUESTO</Text>
       </Pressable>
     </View>
   );
@@ -26,7 +27,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 10,
     paddingHorizontal: 20,
-    paddingVertical: 30,
+    paddingVertical: 40,
+    marginHorizontal: 20,
+    marginTop: -30,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.37,
@@ -37,18 +40,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 24,
     color: '#3b82f6',
-    marginBottom: 10,
+    marginBottom: 20,
   },
   input: {
     backgroundColor: "#F5F5F5",
-    padding: 10,
+    padding: 15,
     borderRadius: 10,
     textAlign: "center",
-    marginTop: 30,
+    fontSize: 20
   },
   boton: {
     marginTop: 30,
-    backgroundColor: "#1048A4",
+    backgroundColor: "#1E40AF",
     padding: 15,
     borderRadius: 10,
   },
@@ -56,6 +59,7 @@ const styles = StyleSheet.create({
     color: '#FFF',
     textAlign: "center",
     fontWeight: 'bold',
-    textTransform: 'uppercase'
+    textTransform: 'uppercase',
+    fontSize: 16
   }
 });
